@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BetTips Pro - Dicas de Apostas Esportivas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px 0;
+            text-align: center;
+            border-bottom: 3px solid #00ff88;
+        }
+
+        .logo {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #00ff88;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .tagline {
+            font-size: 1.1em;
+            margin-top: 10px;
+            opacity: 0.9;
+        }
+
+        .affiliate-links {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .affiliate-btn {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: #000;
+            padding: 12px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: transform 0.3s;
+            display: inline-block;
+        }
+
+        .affiliate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .affiliate-btn.betano { background: linear-gradient(45deg, #ff4757, #ff6348); }
+        .affiliate-btn.bet365 { background: linear-gradient(45deg, #2ed573, #7bed9f); }
+        .affiliate-btn.sportingbet { background: linear-gradient(45deg, #1e90ff, #70a1ff); }
+
+        .sports-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .sport-btn {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid #00ff88;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+
+        .sport-btn:hover, .sport-btn.active {
+            background: #00ff88;
+            color: #000;
+        }
+
+        .odds-container {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .match-card {
+            background: rgba(0,0,0,0.4);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #00ff88;
+            transition: transform 0.3s;
+        }
+
+        .match-card:hover {
+            transform: translateX(5px);
+        }
+
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .teams {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .match-date {
+            color: #00ff88;
+            font-size: 0.9em;
+        }
+
+        .odds-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .odd-box {
+            background: rgba(0,255,136,0.1);
+            border: 2px solid #00ff88;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .odd-box:hover {
+            background: #00ff88;
+            color: #000;
+        }
+
+        .odd-label {
+            font-size: 0.85em;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .odd-value {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #00ff88;
+        }
+
+        .odd-box:hover .odd-value {
+            color: #000;
+        }
+
+        .tips-section {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+
+        .tip-card {
+            background: linear-gradient(135deg, rgba(0,255,136,0.2), rgba(0,255,136,0.05));
+            border: 2px solid #00ff88;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .tip-title {
+            font-size: 1.3em;
+            color: #00ff88;
+            margin-bottom: 10px;
+        }
+
+        .tip-analysis {
+            line-height: 1.6;
+            margin: 10px 0;
+        }
+
+        .confidence {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .high { background: #2ed573; color: #000; }
+        .medium { background: #ffa502; color: #000; }
+        .low { background: #ff4757; color: #fff; }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2em;
+        }
+
+        .error {
+            background: rgba(255,71,87,0.2);
+            border: 2px solid #ff4757;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            margin-top: 50px;
+            border-top: 2px solid rgba(255,255,255,0.1);
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .logo { font-size: 1.8em; }
+            .match-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .odds-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">🎯 BetTips Pro</div>
+        <div class="tagline">Dicas profissionais de apostas esportivas</div>
+        
+        <div class="affiliate-links">
+            <a href="SEU_LINK_AFILIADO_BETANO" class="affiliate-btn betano" target="_blank">
+                🎰 Betano - Cadastre-se
+            </a>
+            <a href="SEU_LINK_AFILIADO_BET365" class="affiliate-btn bet365" target="_blank">
+                ⚽ Bet365 - Aposte Agora
+            </a>
+            <a href="SEU_LINK_AFILIADO_SPORTINGBET" class="affiliate-btn sportingbet" target="_blank">
+                🏆 Sportingbet - Bônus Exclusivo
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="sports-selector">
+            <button class="sport-btn active" onclick="loadSport('soccer_brazil_campeonato')">🇧🇷 Brasileirão</button>
+            <button class="sport-btn" onclick="loadSport('soccer_spain_la_liga')">🇪 La Liga</button>
+            <button class="sport-btn" onclick="loadSport('soccer_england_premier_league')">🏴󠁥󠁧󠁿 Premier League</button>
+            <button class="sport-btn" onclick="loadSport('soccer_italy_serie_a')">🇮🇹 Serie A</button>
+            <button class="sport-btn" onclick="loadSport('soccer_uefa_champs_league')">🏆 Champions League</button>
+        </div>
+
+        <div id="oddsContainer" class="odds-container">
+            <div class="loading">🔄 Carregando odds das partidas...</div>
+        </div>
+
+        <div class="tips-section">
+            <h2 style="margin-bottom: 20px; color: #00ff88;">📊 Dicas do Dia</h2>
+            <div id="tipsContainer">
+                <!-- Dicas serão inseridas aqui -->
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>⚠️ Aposte com responsabilidade. +18 anos</p>
+        <p>BetTips Pro © 2026 - Todas as odds sujeitas a alteração</p>
+        <p style="margin-top: 10px; font-size: 0.85em;">
+            Dados fornecidos por The Odds API | API-Football
+        </p>
+    </footer>
+
+    <script>
+        // CONFIGURAÇÃO - Substitua com suas chaves de API
+        const ODDS_API_KEY = 'SUA_CHAVE_THE_ODDS_API'; // Obtenha em: https://the-odds-api.com/
+        const FOOTBALL_API_KEY = 'SUA_CHAVE_API_FOOTBALL'; // Obtenha em: https://www.api-football.com/
+
+        // Dicas pré-definidas (em um sistema real, viriam de uma API ou banco de dados)
+        const dailyTips = [
+            {
+                match: "Atlético de Madrid x Barcelona",
+                tip: "Mais de 0.5 cartões vermelhos",
+                analysis: "Clássico espanhol com histórico de jogos pegados. Ambos os times têm jogadores propensos a cartões. Expectativa de jogo intenso.",
+                confidence: "high",
+                odd: "2.80"
+            },
+            {
+                match: "Flamengo x Palmeiras",
+                tip: "Ambos marcam - Sim",
+                analysis: "Dois times ofensivos com defesas vulneráveis. Últimos 5 confrontos tiveram gols dos dois lados.",
+                confidence: "medium",
+                odd: "1.85"
+            },
+            {
+                match: "Manchester City x Arsenal",
+                tip: "Over 2.5 gols",
+                analysis: "Média de 3.2 gols nos últimos confrontos. City marca em casa e Arsenal tem ataque eficiente.",
+                confidence: "high",
+                odd: "1.75"
+            }
+        ];
+
+        // Carregar dicas ao iniciar
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTips();
+            loadSport('soccer_brazil_campeonato');
+        });
+
+        async function loadSport(sport) {
+            // Atualizar botão ativo
+            document.querySelectorAll('.sport-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            const container = document.getElementById('oddsContainer');
+            container.innerHTML = '<div class="loading">🔄 Carregando odds...</div>';
+
+            try {
+                // Usando The Odds API (gratuita - 5000 requests/hora)
+                const response = await fetch(
+                    `https://api.the-odds-api.com/v4/sports/${sport}/odds?apiKey=${ODDS_API_KEY}&regions=eu&markets=h2h&oddsFormat=decimal&language=pt`
+                );
+
+                if (!response.ok) {
+                    throw new Error('Erro na API');
+                }
+
+                const data = await response.json();
+                displayMatches(data);
+
+            } catch (error) {
+                console.error('Erro:', error);
+                container.innerHTML = `
+                    <div class="error">
+                        <h3>⚠️ Erro ao carregar odds</h3>
+                        <p>${error.message}</p>
+                        <p style="margin-top: 10px; font-size: 0.9em;">
+                            💡 Dica: Obtenha sua API key gratuita em 
+                            <a href="https://the-odds-api.com" target="_blank" style="color: #00ff88;">
+                                the-odds-api.com
+                            </a>
+                        </p>
+                        <p style="margin-top: 10px;">
+                            Mostrando dados de exemplo...
+                        </p>
+                    </div>
+                `;
+                // Mostrar dados de exemplo se a API falhar
+                displaySampleData();
+            }
+        }
+
+        function displayMatches(matches) {
+            const container = document.getElementById('oddsContainer');
+            
+            if (!matches || matches.length === 0) {
+                container.innerHTML = '<div class="loading">Nenhuma partida encontrada</div>';
+                return;
+            }
+
+            let html = '<h2 style="margin-bottom: 20px; color: #00ff88;">⚽ Partidas Disponíveis</h2>';
+
+            matches.slice(0, 10).forEach(match => {
+                const date = new Date(match.commence_time);
+                const formattedDate = date.toLocaleString('pt-BR');
+
+                html += `
+                    <div class="match-card">
+                        <div class="match-header">
+                            <div class="teams">
+                                ${match.home_team} x ${match.away_team}
+                            </div>
+                            <div class="match-date">📅 ${formattedDate}</div>
+                        </div>
+                        <div class="odds-grid">
+                `;
+
+                // Exibir odds dos bookmakers
+                match.bookmakers.slice(0, 3).forEach(bookmaker => {
+                    const homeOdd = bookmaker.markets[0]?.outcomes.find(o => o.name === match.home_team)?.price;
+                    const awayOdd = bookmaker.markets[0]?.outcomes.find(o => o.name === match.away_team)?.price;
+                    const drawOdd = bookmaker.markets[0]?.outcomes.find(o => o.name === 'Draw')?.price;
+
+                    html += `
+                        <div class="odd-box">
+                            <div class="odd-label">${bookmaker.title}</div>
+                            <div style="margin: 5px 0;">
+                                <div>Casa: ${homeOdd ? homeOdd.toFixed(2) : '-'}</div>
+                                ${drawOdd ? `<div>Empate: ${drawOdd.toFixed(2)}</div>` : ''}
+                                <div>Fora: ${awayOdd ? awayOdd.toFixed(2) : '-'}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+                        <div style="margin-top: 15px; text-align: right;">
+                            <a href="SEU_LINK_AFILIADO" class="affiliate-btn" style="font-size: 0.9em; padding: 8px 15px;">
+                                Apostar Agora →
+                            </a>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function displaySampleData() {
+            // Dados de exemplo para demonstração
+            const sampleData = [
+                {
+                    home_team: "Flamengo",
+                    away_team: "Palmeiras",
+                    commence_time: new Date(Date.now() + 86400000).toISOString(),
+                    bookmakers: [
+                        {
+                            title: "Betano",
+                            markets: [{
+                                outcomes: [
+                                    { name: "Flamengo", price: 2.10 },
+                                    { name: "Draw", price: 3.20 },
+                                    { name: "Palmeiras", price: 3.50 }
+                                ]
+                            }]
+                        },
+                        {
+                            title: "Bet365",
+                            markets: [{
+                                outcomes: [
+                                    { name: "Flamengo", price: 2.15 },
+                                    { name: "Draw", price: 3.15 },
+                                    { name: "Palmeiras", price: 3.40 }
+                                ]
+                            }]
+                        }
+                    ]
+                },
+                {
+                    home_team: "São Paulo",
+                    away_team: "Corinthians",
+                    commence_time: new Date(Date.now() + 172800000).toISOString(),
+                    bookmakers: [
+                        {
+                            title: "Sportingbet",
+                            markets: [{
+                                outcomes: [
+                                    { name: "São Paulo", price: 2.50 },
+                                    { name: "Draw", price: 3.00 },
+                                    { name: "Corinthians", price: 2.90 }
+                                ]
+                            }]
+                        }
+                    ]
+                }
+            ];
+
+            displayMatches(sampleData);
+        }
+
+        function loadTips() {
+            const container = document.getElementById('tipsContainer');
+            
+            let html = '';
+            dailyTips.forEach((tip, index) => {
+                const confidenceClass = tip.confidence;
+                const confidenceText = {
+                    'high': 'Alta',
+                    'medium': 'Média',
+                    'low': 'Baixa'
+                }[confidenceClass];
+
+                html += `
+                    <div class="tip-card">
+                        <div class="tip-title">🎯 Dica ${index + 1}: ${tip.match}</div>
+                        <div style="margin: 10px 0;">
+                            <strong>Aposta:</strong> ${tip.tip}<br>
+                            <strong>Odd:</strong> ${tip.odd}
+                        </div>
+                        <div class="tip-analysis">
+                            📝 <strong>Análise:</strong> ${tip.analysis}
+                        </div>
+                        <div class="confidence ${confidenceClass}">
+                            Confiança: ${confidenceText}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // Atualizar automaticamente a cada 5 minutos
+        setInterval(() => {
+            const activeBtn = document.querySelector('.sport-btn.active');
+            if (activeBtn) {
+                activeBtn.click();
+            }
+        }, 300000);
+    </script>
+</body>
+</html>
